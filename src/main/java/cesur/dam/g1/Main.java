@@ -2,6 +2,7 @@ package cesur.dam.g1;
 
 import cesur.dam.g1.records.ClienteJson;
 import cesur.dam.g1.services.FicherosService;
+import cesur.dam.g1.services.JdbcService;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ public class Main {
     public static void main(String[] args) throws IOException {
 
         FicherosService ficherosService = new FicherosService();
+        JdbcService jdbcService = new JdbcService();
 
         System.out.println("-".repeat(30) + " H1 leerClientes " + "-".repeat(30));
         List<ClienteJson> clientes = ficherosService.leerClientes(Path.of("clientes.json"));
@@ -27,5 +29,9 @@ public class Main {
         Path agendaVacia = ficherosService.generarAgenda(clientes, LocalDate.of(2025, 3, 5));
         System.out.println("Fichero generado: " + agendaVacia);
         System.out.println(Files.readString(agendaVacia));
+
+        System.out.println("-".repeat(30) + " H3 importarClientes " + "-".repeat(30));
+        System.out.println("Primera importación, clientes insertados: " + jdbcService.importarClientes(clientes));
+        System.out.println("Segunda importación, clientes insertados: " + jdbcService.importarClientes(clientes));
     }
 }
