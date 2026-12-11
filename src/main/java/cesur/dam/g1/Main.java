@@ -93,6 +93,10 @@ public class Main {
         System.out.println("Mover al cliente 999: " + hibernateService.moverCita(c1.getId(), 999));
         System.out.println(hibernateService.buscarFichaCompleta(nuevo.getId()).get());
         System.out.println(hibernateService.buscarFichaCompleta(1).get());
+               System.out.println("-".repeat(30) + " H9 citasCaras " + "-".repeat(30));
+        hibernateService.citasCaras(new BigDecimal("200")).forEach(cita ->
+                System.out.println(cita.getFecha() + " | " + cita.getMotivo() + " | " + cita.getImporte() + " € | "
+                        + cita.getCliente().getNombre() + " | " + cita.getCliente().getPersonaContacto()));
         SessionFactoryProvider.getSessionFactory().close();
     }
 }

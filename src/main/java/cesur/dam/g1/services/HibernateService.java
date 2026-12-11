@@ -7,6 +7,8 @@ import cesur.dam.g1.repositories.ClienteRepository;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+import java.math.BigDecimal;
+import java.util.List;
 
 import java.util.Comparator;
 import java.util.Optional;
@@ -75,6 +77,24 @@ public class HibernateService {
             destino.get().addCita(cita.get());
             tx.commit();
             return true;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        if (importeMinimo == null) {
+            throw new IllegalArgumentException("El importe mínimo no puede ser nulo");
+        }
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Cita> citas = citaRepo.findByImporteMayorQue(importeMinimo);
+            tx.commit();
+            return citas;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();
