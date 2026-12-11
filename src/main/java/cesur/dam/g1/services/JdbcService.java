@@ -5,6 +5,7 @@ import cesur.dam.g1.records.ClienteJson;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
@@ -102,6 +103,39 @@ public class JdbcService {
             throw new RuntimeException("Error al importar clientes", e);
         }
         return insertados;
+    }
+
+    public boolean registrarCita(Integer idCliente, LocalDate fecha, String motivo, BigDecimal importe) {
+        String sqlActualizar = "UPDATE cliente SET ultima_cita = ? WHERE id = ?";
+        String sqlCita = "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement psActualizar = conn.prepareStatement(sqlActualizar);
+                 PreparedStatement psCita = conn.prepareStatement(sqlCita)) {
+
+                psActualizar.setDate(1, Date.valueOf(fecha));
+                psActualizar.setInt(2, idCliente);
+                if (psActualizar.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                psCita.setDate(1, Date.valueOf(fecha));
+                psCita.setString(2, motivo);
+                psCita.setBigDecimal(3, importe);
+                psCita.setInt(4, idCliente);
+                psCita.executeUpdate();
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al registrar la cita", e);
+        }
     }
 
     private Date toSqlDate(LocalDate fecha) {
