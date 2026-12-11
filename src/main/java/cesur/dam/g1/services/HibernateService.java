@@ -9,6 +9,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import java.util.Comparator;
+import java.util.Optional;
 
 public class HibernateService {
 
@@ -37,6 +38,21 @@ public class HibernateService {
             Cliente guardado = clienteRepo.save(cliente);
             tx.commit();
             return guardado;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
+
+    public Optional<Cliente> buscarFichaCompleta(Integer idCliente) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Cliente> cliente = clienteRepo.findByIdConCitas(idCliente);
+            tx.commit();
+            return cliente;
         } catch (RuntimeException ex) {
             if (tx.isActive()) {
                 tx.rollback();

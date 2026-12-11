@@ -79,6 +79,14 @@ public class Main {
         hibernateService.guardarClienteConCitas(nuevo);
         System.out.println("Cliente guardado con id " + nuevo.getId() + " y " + nuevo.getCitas().size() + " citas");
 
+                System.out.println("-".repeat(30) + " H7 buscarFichaCompleta " + "-".repeat(30));
+        var ficha = hibernateService.buscarFichaCompleta(nuevo.getId());
+        if (ficha.isEmpty()) System.out.println("Cliente no existe");
+        else System.out.println(ficha.get());
+
+        var noExiste = hibernateService.buscarFichaCompleta(999);
+        if (noExiste.isEmpty()) System.out.println("Cliente no existe");
+        else System.out.println(noExiste.get());
         SessionFactoryProvider.getSessionFactory().close();
     }
 }
