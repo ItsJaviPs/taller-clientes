@@ -3,11 +3,14 @@ package cesur.dam.g1;
 import cesur.dam.g1.records.ClienteJson;
 import cesur.dam.g1.services.FicherosService;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
 
         FicherosService ficherosService = new FicherosService();
 
@@ -15,5 +18,14 @@ public class Main {
         List<ClienteJson> clientes = ficherosService.leerClientes(Path.of("clientes.json"));
         System.out.println("Clientes leídos: " + clientes.size());
         clientes.forEach(System.out::println);
+
+        System.out.println("-".repeat(30) + " H2 generarAgenda " + "-".repeat(30));
+        Path agenda = ficherosService.generarAgenda(clientes, LocalDate.of(2026, 1, 15));
+        System.out.println("Fichero generado: " + agenda);
+        System.out.println(Files.readString(agenda));
+
+        Path agendaVacia = ficherosService.generarAgenda(clientes, LocalDate.of(2025, 3, 5));
+        System.out.println("Fichero generado: " + agendaVacia);
+        System.out.println(Files.readString(agendaVacia));
     }
 }
