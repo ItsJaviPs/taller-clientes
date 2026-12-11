@@ -60,4 +60,26 @@ public class HibernateService {
             throw ex;
         }
     }
+
+    public boolean moverCita(Integer idCita, Integer idClienteDestino) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Optional<Cita> cita = citaRepo.findById(idCita);
+            Optional<Cliente> destino = clienteRepo.findById(idClienteDestino);
+            if (cita.isEmpty() || destino.isEmpty()) {
+                tx.rollback();
+                return false;
+            }
+            cita.get().getCliente().removeCita(cita.get());
+            destino.get().addCita(cita.get());
+            tx.commit();
+            return true;
+        } catch (RuntimeException ex) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw ex;
+        }
+    }
 }

@@ -87,6 +87,12 @@ public class Main {
         var noExiste = hibernateService.buscarFichaCompleta(999);
         if (noExiste.isEmpty()) System.out.println("Cliente no existe");
         else System.out.println(noExiste.get());
+               System.out.println("-".repeat(30) + " H8 moverCita " + "-".repeat(30));
+        System.out.println("Mover cita " + c1.getId() + " al cliente 1: " + hibernateService.moverCita(c1.getId(), 1));
+        System.out.println("Mover cita 999: " + hibernateService.moverCita(999, 1));
+        System.out.println("Mover al cliente 999: " + hibernateService.moverCita(c1.getId(), 999));
+        System.out.println(hibernateService.buscarFichaCompleta(nuevo.getId()).get());
+        System.out.println(hibernateService.buscarFichaCompleta(1).get());
         SessionFactoryProvider.getSessionFactory().close();
     }
 }
