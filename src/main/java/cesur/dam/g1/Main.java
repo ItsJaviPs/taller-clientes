@@ -38,5 +38,9 @@ public class Main {
         System.out.println("-".repeat(30) + " H4 registrarCita " + "-".repeat(30));
         System.out.println("Cita para el cliente 1: " + jdbcService.registrarCita(1, LocalDate.of(2026, 12, 11), "Revisión de frenos", new BigDecimal("120.00")));
         System.out.println("Cita para el cliente 999: " + jdbcService.registrarCita(999, LocalDate.of(2026, 12, 11), "Cambio de aceite", new BigDecimal("60.00")));
+        
+        System.out.println("-".repeat(30) + " H5 facturacionPorCliente " + "-".repeat(30));
+        jdbcService.facturacionPorCliente()
+                .forEach((id, total) -> System.out.println("Cliente " + id + ": " + total + " €"));
     }
 }

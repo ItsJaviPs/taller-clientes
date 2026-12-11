@@ -17,6 +17,8 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Properties;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -138,6 +140,23 @@ public class JdbcService {
         }
     }
 
+        public Map<Integer, BigDecimal> facturacionPorCliente() {
+        String sql = "SELECT c.id, COALESCE(SUM(ci.importe), 0) AS total "
+                + "FROM cliente c LEFT JOIN cita ci ON ci.cliente_id = c.id "
+                + "GROUP BY c.id ORDER BY c.id";
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al calcular la facturación", e);
+        }
+        return facturacion;
+    }
     private Date toSqlDate(LocalDate fecha) {
         return fecha == null ? null : Date.valueOf(fecha);
     }
